@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Convivencia Escolar (Colombia) — Fichas Interactivas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg0:#070A12;
+      --bg1:#0B1022;
+      --glow: 0 0 24px rgba(99,102,241,.20), 0 0 64px rgba(16,185,129,.10);
+    }
+    html,body{height:100%; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial;}
+    body{
+      background:
+        radial-gradient(1200px 600px at 20% 10%, rgba(99,102,241,.16), transparent 60%),
+        radial-gradient(900px 500px at 80% 30%, rgba(16,185,129,.12), transparent 60%),
+        radial-gradient(800px 500px at 60% 90%, rgba(245,158,11,.10), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      color:#e5e7eb;
+      overflow-x:hidden;
+    }
+    /* subtle film grain */
+    .grain:before{
+      content:"";
+      position:fixed; inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E");
+      mix-blend-mode:overlay;
+      opacity:.10;
+      pointer-events:none;
+      z-index:0;
+    }
+
+    /* cinematic entrance */
+    @keyframes riseFade {
+      from { transform: translateY(14px); opacity:0; filter: blur(3px); }
+      to   { transform: translateY(0); opacity:1; filter: blur(0); }
+    }
+    .enter { animation: riseFade .65s ease-out both; }
+    .enter2{ animation: riseFade .75s ease-out both; animation-delay:.08s; }
+    .enter3{ animation: riseFade .85s ease-out both; animation-delay:.16s; }
+
+    /* flip card */
+    .persp{ perspective: 1200px; }
+    .card3d{
+      transform-style: preserve-3d;
+      transition: transform .7s cubic-bezier(.2,.8,.2,1);
+      box-shadow: var(--glow);
+    }
+    .card3d.is-flipped{ transform: rotateY(180deg); }
+    .face{
+      backface-visibility:hidden;
+      -webkit-backface-visibility:hidden;
+    }
+    .back{ transform: rotateY(180deg); }
+
+    /* glossy border */
+    .glass{
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    /* pill badge */
+    .badge{
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.10);
+    }
+
+    /* focus ring */
+    .focusRing:focus{
+      outline:none;
+      box-shadow: 0 0 0 4px rgba(99,102,241,.25);
+      border-color: rgba(99,102,241,.45);
+    }
+
+    /* modal */
+    .modalHidden{ opacity:0; pointer-events:none; transform: translateY(10px); }
+    .modalShown{ opacity:1; pointer-events:auto; transform: translateY(0); }
+
+    /* reduce motion */
+    @media (prefers-reduced-motion: reduce){
+      .enter,.enter2,.enter3{ animation:none !important; }
+      .card3d{ transition:none !important; }
+    }
+  </style>
+</head>
+
+<body class="grain">
+  <div class="relative z-10">
+    <!-- Top bar -->
+    <header class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+      <div class="glass rounded-3xl p-6 sm:p-8 enter">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div>
+            <div class="flex items-center gap-3">
+              <div class="h-10 w-10 rounded-2xl glass flex items-center justify-center">
+                <span class="text-xl">🛡️</span>
+              </div>
+              <div class="badge rounded-full px-3 py-1 text-xs font-semibold tracking-wide">
+                Convivencia Escolar • Colombia
+              </div>
+            </div>
+            <h1 class="mt-4 text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Fichas interactivas de situaciones hipotéticas
+            </h1>
+            <p class="mt-2 text-sm sm:text-base text-gray-300 max-w-3xl">
+              Explora casos <b>administrativos</b>, <b>disciplinarios</b> y <b>académicos</b>. Haz clic en una ficha para
+              ver el <b>protocolo sugerido</b> y el <b>tipo de situación</b> (enfoque institucional en Colombia: debido proceso,
+              ruta interna, activación de apoyos y, cuando aplique, reporte a entidades).
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-[520px]">
+            <div class="flex-1">
+              <label class="text-xs text-gray-300 font-semibold">Buscar</label>
+              <input id="q" class="mt-2 w-full rounded-2xl glass px-4 py-3 text-sm focusRing"
+                     placeholder="Ej: copia, uniforme, matrícula, evaluación, fraude, ausentismo..." />
+            </div>
+            <div class="sm:w-48">
+              <label class="text-xs text-gray-300 font-semibold">Categoría</label>
+              <select id="cat" class="mt-2 w-full rounded-2xl glass px-4 py-3 text-sm focusRing">
+                <option value="ALL">Todas</option>
+                <option value="ADMIN">Administrativas</option>
+                <option value="DISC">Disciplinarias</option>
+                <option value="ACAD">Académicas</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap gap-2 text-xs enter2">
+          <span class="badge rounded-full px-3 py-1">⬅️ Clic para voltear</span>
+          <span class="badge rounded-full px-3 py-1">🧭 Protocolo por pasos</span>
+          <span class="badge rounded-full px-3 py-1">⚖️ Debido proceso</span>
+          <span class="badge rounded-full px-3 py-1">📝 Evidencias</span>
+          <span class="badge rounded-full px-3 py-1">🤝 Medidas pedagógicas</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Stats row -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 enter2">
+        <div class="glass rounded-3xl p-5">
+          <div class="text-xs text-gray-300 font-semibold">Fichas visibles</div>
+          <div class="mt-2 text-2xl font-extrabold" id="statVisible">0</div>
+          <div class="mt-1 text-xs text-gray-400">Según búsqueda y filtro.</div>
+        </div>
+        <div class="glass rounded-3xl p-5">
+          <div class="text-xs text-gray-300 font-semibold">Vistas (sesión)</div>
+          <div class="mt-2 text-2xl font-extrabold" id="statViews">0</div>
+          <div class="mt-1 text-xs text-gray-400">Cuántas veces abriste fichas.</div>
+        </div>
+        <div class="glass rounded-3xl p-5">
+          <div class="text-xs text-gray-300 font-semibold">Guía rápida</div>
+          <div class="mt-2 text-sm text-gray-300 leading-relaxed">
+            1) Identifica hechos • 2) Registra evidencias • 3) Escucha a las partes •
+            4) Aplica Manual de Convivencia • 5) Activa rutas internas/externas si aplica.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cards grid -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 pb-20">
+      <div class="flex items-center justify-between mb-4 enter3">
+        <h2 class="text-lg font-bold tracking-tight">Banco de situaciones</h2>
+        <div class="flex items-center gap-2">
+          <button id="btnReset" class="px-4 py-2 rounded-2xl glass text-sm font-semibold hover:brightness-110 active:brightness-90">
+            Reiniciar
+          </button>
+          <button id="btnHelp" class="px-4 py-2 rounded-2xl glass text-sm font-semibold hover:brightness-110 active:brightness-90">
+            Cómo usar
+          </button>
+        </div>
+      </div>
+
+      <div id="grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <p class="mt-8 text-xs text-gray-400 leading-relaxed">
+        Nota: Estos son <b>casos hipotéticos</b> con <b>orientación general</b>. La aplicación de medidas depende del
+        <b>Manual de Convivencia</b> de tu institución, el <b>debido proceso</b>, y el análisis del caso. Cuando haya presunta
+        vulneración de derechos o riesgo, se prioriza la protección y la activación de rutas correspondientes.
+      </p>
+    </main>
+
+    <!-- Modal: details -->
+    <div id="modalOverlay" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-4 py-6 transition-all duration-200 modalHidden">
+      <div class="absolute inset-0 bg-black/70" id="modalBackdrop"></div>
+      <div class="relative w-full max-w-3xl glass rounded-3xl p-5 sm:p-6 shadow-2xl">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <div id="mBadges" class="flex flex-wrap gap-2"></div>
+            <h3 id="mTitle" class="mt-3 text-xl sm:text-2xl font-extrabold tracking-tight"></h3>
+            <p id="mDesc" class="mt-2 text-sm text-gray-300"></p>
+          </div>
+          <button id="btnClose" class="shrink-0 px-3 py-2 rounded-2xl glass hover:brightness-110 active:brightness-90">
+            ✕
+          </button>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="glass rounded-2xl p-4">
+            <div class="text-xs text-gray-300 font-semibold">Señales / Evidencias sugeridas</div>
+            <ul id="mEvidence" class="mt-3 space-y-2 text-sm text-gray-200"></ul>
+          </div>
+          <div class="glass rounded-2xl p-4">
+            <div class="text-xs text-gray-300 font-semibold">Protocolo institucional sugerido</div>
+            <ol id="mProtocol" class="mt-3 space-y-2 text-sm text-gray-200 list-decimal list-inside"></ol>
+          </div>
+        </div>
+
+        <div class="mt-4 glass rounded-2xl p-4">
+          <div class="text-xs text-gray-300 font-semibold">Criterio de decisión (orientador)</div>
+          <div id="mDecision" class="mt-2 text-sm text-gray-200 leading-relaxed"></div>
+        </div>
+
+        <div class="mt-4 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+          <div class="text-xs text-gray-400">
+            Atajo: <b>Esc</b> para cerrar • <b>Enter</b> para voltear ficha seleccionada.
+          </div>
+          <div class="flex gap-2">
+            <button id="btnCopy" class="px-4 py-2 rounded-2xl glass text-sm font-semibold hover:brightness-110 active:brightness-90">
+              Copiar protocolo
+            </button>
+            <button id="btnMarkViewed" class="px-4 py-2 rounded-2xl glass text-sm font-semibold hover:brightness-110 active:brightness-90">
+              Marcar como vista
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: help -->
+    <div id="helpOverlay" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-4 py-6 transition-all duration-200 modalHidden">
+      <div class="absolute inset-0 bg-black/70" id="helpBackdrop"></div>
+      <div class="relative w-full max-w-2xl glass rounded-3xl p-5 sm:p-6 shadow-2xl">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <div class="badge rounded-full px-3 py-1 text-xs font-semibold inline-flex items-center gap-2">
+              🎬 Modo Cinemático • Interactivo
+            </div>
+            <h3 class="mt-3 text-xl sm:text-2xl font-extrabold tracking-tight">Cómo usar esta aplicación</h3>
+          </div>
+          <button id="btnHelpClose" class="shrink-0 px-3 py-2 rounded-2xl glass hover:brightness-110 active:brightness-90">✕</button>
+        </div>
+
+        <div class="mt-4 space-y-3 text-sm text-gray-200 leading-relaxed">
+          <p><b>1) Explora fichas</b>: haz clic en una ficha para <b>voltearla</b>. Al frente está el caso; detrás, el tipo y protocolo.</p>
+          <p><b>2) Abre detalle</b>: pulsa <b>“Ver detalle”</b> para ver evidencias sugeridas, protocolo por pasos y criterio de decisión.</p>
+          <p><b>3) Filtra</b>: usa búsqueda y categoría (Administrativa / Disciplinaria / Académica).</p>
+          <p><b>4) Ajusta a tu institución</b>: adapta pasos al Manual de Convivencia, PEI y roles (docente, coordinación, orientación, rectoría).</p>
+          <p class="text-gray-400 text-xs">
+            Tip: Puedes copiar el protocolo desde el detalle y pegarlo en una guía, acta o reporte institucional.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================
+    // 1) DATA (situaciones)
+    // =========================
+    const SITUACIONES = [
+      // ADMINISTRATIVAS
+      {
+        id:"A01",
+        cat:"ADMIN",
+        catLabel:"Administrativa",
+        tipo:"Gestión administrativa / Registro",
+        severidad:"Baja–Media",
+        titulo:"Matrícula condicionada sin soporte ni debido proceso",
+        resumen:"La familia reporta que se condicionó la matrícula (o se negó el cupo) sin acto motivado, sin ruta institucional y sin oportunidad de contradicción.",
+        protocolo:[
+          "Verificar el procedimiento aplicado y el soporte documental (actas, comunicaciones, decisiones).",
+          "Garantizar debido proceso: notificación, oportunidad de descargos y revisión por la instancia competente.",
+          "Revisar Manual de Convivencia/PEI: criterios, órganos y tiempos para decisiones de matrícula.",
+          "Si hubo error, emitir corrección formal y plan de mejora (registro de lecciones aprendidas).",
+          "Si hay queja formal: radicar PQRS, responder en término y dejar trazabilidad."
+        ],
+        evidencias:[
+          "Comunicados/actas de matrícula y compromisos",
+          "Registro en sistema (SIMAT u otro) y observaciones",
+          "Correo o evidencia de la decisión y fechas",
+          "Relatos de acudiente/estudiante (versión libre)"
+        ],
+        decision:"Se prioriza el derecho a la educación y el debido proceso. Las medidas administrativas deben estar motivadas, documentadas y ser revisables."
+      },
+      {
+        id:"A02",
+        cat:"ADMIN",
+        catLabel:"Administrativa",
+        tipo:"Infraestructura / Bienestar",
+        severidad:"Media",
+        titulo:"Accidente por riesgo locativo no señalizado",
+        resumen:"Un estudiante se cae por una zona húmeda sin señalización y reporta lesión. Se discute responsabilidad y acciones inmediatas.",
+        protocolo:[
+          "Atención inmediata: primeros auxilios y remisión a salud si aplica. Registrar el hecho.",
+          "Aislar/señalizar el riesgo y activar mantenimiento.",
+          "Levantar reporte de incidente (fecha, lugar, testigos, fotos).",
+          "Comunicar a acudiente y registrar seguimiento de evolución.",
+          "Plan preventivo: señalización, cronograma de correcciones, socialización de normas de autocuidado."
+        ],
+        evidencias:[
+          "Registro de atención/bitácora",
+          "Fotos del lugar y condiciones",
+          "Testimonios de testigos",
+          "Reporte de mantenimiento y correctivos"
+        ],
+        decision:"Primero la protección. Luego gestión del riesgo y trazabilidad institucional. Si hay presunta negligencia, activar evaluación interna."
+      },
+      {
+        id:"A03",
+        cat:"ADMIN",
+        catLabel:"Administrativa",
+        tipo:"Comunicación institucional / Datos personales",
+        severidad:"Media",
+        titulo:"Publicación de datos o fotos sin autorización",
+        resumen:"Se publica en redes institucionales una foto con información identificable de estudiantes sin evidencia de consentimiento.",
+        protocolo:[
+          "Bajar o restringir el contenido mientras se verifica autorización.",
+          "Revisar soportes de consentimiento informado (acudiente/estudiante según edad).",
+          "Comunicar a la familia acciones correctivas y ofrecer canal formal de queja.",
+          "Ajustar protocolo de manejo de imagen/datos: permisos, responsables y checklist.",
+          "Capacitar al equipo en tratamiento de datos y uso responsable de material institucional."
+        ],
+        evidencias:[
+          "Captura de publicación y fecha",
+          "Formato de consentimiento (si existe)",
+          "Registro de responsables de publicación",
+          "Comunicación enviada a la familia"
+        ],
+        decision:"La prevención y la corrección rápida reducen daño. Debe existir control de autorizaciones antes de difundir contenido."
+      },
+
+      // DISCIPLINARIAS
+      {
+        id:"D01",
+        cat:"DISC",
+        catLabel:"Disciplinaria",
+        tipo:"Conflicto escolar (sin lesiones graves)",
+        severidad:"Media",
+        titulo:"Agresión verbal reiterada en el aula",
+        resumen:"Un estudiante insulta de manera reiterada a otro durante clases; hay testigos y afectación emocional, sin lesiones físicas.",
+        protocolo:[
+          "Intervención inmediata: detener la conducta y garantizar seguridad emocional.",
+          "Escuchar versiones por separado (docente/estudiantes), registrar hechos objetivos.",
+          "Aplicar mediación/restaurativa si procede (acuerdos, reparación, seguimiento).",
+          "Notificar a acudientes y activar apoyo (orientación) si hay recurrencia.",
+          "Definir medida pedagógica proporcional según Manual y hacer seguimiento."
+        ],
+        evidencias:[
+          "Registro de clase/observador del estudiante",
+          "Relatos de afectados y testigos",
+          "Acuerdos firmados y compromisos",
+          "Seguimiento de reincidencia"
+        ],
+        decision:"Cuidar la dignidad, evitar revictimización. Medidas pedagógicas + seguimiento; escalar si se vuelve sistemático."
+      },
+      {
+        id:"D02",
+        cat:"DISC",
+        catLabel:"Disciplinaria",
+        tipo:"Posesión/uso de sustancias (presunción)",
+        severidad:"Alta",
+        titulo:"Presunta posesión de vapeador en institución",
+        resumen:"Se encuentra un vapeador asociado a un estudiante. Hay versiones cruzadas y riesgo para la salud.",
+        protocolo:[
+          "Asegurar el elemento sin exposición pública; evitar señalamientos.",
+          "Registrar hallazgo y cadena de custodia interna (quién, cuándo, dónde).",
+          "Escuchar versión del estudiante, activar orientación y notificar acudiente.",
+          "Aplicar ruta de prevención/atención según Manual (enfoque pedagógico y de salud).",
+          "Si hay indicios de distribución u otra conducta grave, escalar a instancias correspondientes según normativa y manual."
+        ],
+        evidencias:[
+          "Acta de hallazgo (lugar/fecha/testigos)",
+          "Registro de versiones (sin juicios)",
+          "Notificación a acudiente",
+          "Remisión y seguimiento (orientación/salud)"
+        ],
+        decision:"Prioridad: salud y protección. Enfoque pedagógico, proporcionalidad y debido proceso; escalar solo con soporte."
+      },
+      {
+        id:"D03",
+        cat:"DISC",
+        catLabel:"Disciplinaria",
+        tipo:"Daño a bienes / Reparación",
+        severidad:"Media",
+        titulo:"Daño intencional a un bien institucional",
+        resumen:"En descanso, un estudiante rompe una ventana; hay videos parciales y testigos. Se requiere reparación y medida pedagógica.",
+        protocolo:[
+          "Asegurar zona y prevenir riesgos (vidrios).",
+          "Recopilar evidencias (video, testigos) y escuchar al presunto responsable.",
+          "Notificar a acudiente; definir ruta de reparación (material y restaurativa).",
+          "Aplicar medida pedagógica según Manual (reflexión, servicio social pedagógico, acuerdos).",
+          "Cierre: acta de compromiso + verificación de reparación + seguimiento."
+        ],
+        evidencias:[
+          "Registro fotográfico del daño",
+          "Testimonios y video (si aplica)",
+          "Cotización/orden de arreglo",
+          "Acta de compromiso y cumplimiento"
+        ],
+        decision:"Reparar el daño y restaurar relación con la comunidad escolar. Medida proporcional, no humillante, con trazabilidad."
+      },
+
+      // ACADÉMICAS
+      {
+        id:"E01",
+        cat:"ACAD",
+        catLabel:"Académica",
+        tipo:"Evaluación / Integridad académica",
+        severidad:"Media",
+        titulo:"Copia en evaluación con evidencia",
+        resumen:"Durante una prueba, el docente observa intercambio de respuestas. Se incauta un papel con apuntes iguales y hay testigos.",
+        protocolo:[
+          "Detener la conducta con discreción; conservar evidencia sin exposición.",
+          "Registrar el hecho (hora, curso, evaluación, evidencia).",
+          "Escuchar al estudiante y permitir explicación.",
+          "Aplicar el procedimiento de integridad académica del Manual/SIEE (anulación, segunda oportunidad, plan pedagógico, según aplique).",
+          "Retroalimentación formativa: estrategias de estudio y compromiso de mejora."
+        ],
+        evidencias:[
+          "Evidencia física o digital (foto/copia)",
+          "Registro del docente",
+          "Versión del estudiante",
+          "Acta/compromiso académico"
+        ],
+        decision:"Se protege la justicia evaluativa y el aprendizaje: sanción pedagógica + ruta clara del SIEE/Manual."
+      },
+      {
+        id:"E02",
+        cat:"ACAD",
+        catLabel:"Académica",
+        tipo:"Seguimiento / Ausentismo académico",
+        severidad:"Media",
+        titulo:"Inasistencias reiteradas que afectan rendimiento",
+        resumen:"Un estudiante acumula ausencias y retrasos; baja el desempeño. Se sospechan factores familiares y emocionales.",
+        protocolo:[
+          "Consolidar evidencia: registro de asistencia, notas, observaciones.",
+          "Citación a acudiente/estudiante para identificar causas y barreras.",
+          "Ajuste pedagógico: plan de recuperación, acuerdos de asistencia, apoyos.",
+          "Si hay indicios de vulneración o riesgo, activar orientación y rutas de protección correspondientes.",
+          "Seguimiento periódico y cierre con resultados (mejora/ajustes)."
+        ],
+        evidencias:[
+          "Histórico de asistencia",
+          "Informes de docentes",
+          "Actas de citación/compromisos",
+          "Plan de recuperación y avances"
+        ],
+        decision:"El foco es remover barreras y garantizar permanencia. Escalar si hay riesgo o posible vulneración de derechos."
+      },
+      {
+        id:"E03",
+        cat:"ACAD",
+        catLabel:"Académica",
+        tipo:"Convivencia en el aula / Clima escolar",
+        severidad:"Baja–Media",
+        titulo:"Interrupción constante y sabotaje de clase",
+        resumen:"Un estudiante interrumpe repetidamente; el grupo se ve afectado. Hay tensión y el docente reporta pérdida de control del aula.",
+        protocolo:[
+          "Intervención pedagógica inmediata: reglas claras, acuerdos del aula.",
+          "Registro de incidentes (frecuencia, detonantes, contexto).",
+          "Estrategias: refuerzos positivos, roles, pausas activas, apoyos diferenciales.",
+          "Citación con acudiente si persiste; activar orientación si hay señales de dificultad emocional/NEE.",
+          "Seguimiento con metas semanales y evidencia de avances."
+        ],
+        evidencias:[
+          "Registro anecdótico del docente",
+          "Acuerdos del aula",
+          "Citación y compromisos",
+          "Plan de apoyo y seguimiento"
+        ],
+        decision:"Primero intervención pedagógica. Si persiste o hay señales asociadas (salud mental, violencia), activar apoyos."
+      }
+    ];
+
+    // =========================
+    // 2) HELPERS
+    // =========================
+    const $ = (id)=>document.getElementById(id);
+    const esc = (s="") => (s+"").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    const catStyle = (cat) => {
+      if(cat==="ADMIN") return { pill:"bg-indigo-500/15 border-indigo-300/20 text-indigo-100", icon:"🗂️" };
+      if(cat==="DISC")  return { pill:"bg-rose-500/15 border-rose-300/20 text-rose-100", icon:"⚖️" };
+      return              { pill:"bg-emerald-500/15 border-emerald-300/20 text-emerald-100", icon:"📚" };
+    };
+
+    let views = 0;
+    let lastOpened = null;
+
+    // =========================
+    // 3) RENDER
+    // =========================
+    function render(){
+      const q = ($("q").value || "").trim().toLowerCase();
+      const cat = $("cat").value;
+
+      const filtered = SITUACIONES.filter(s=>{
+        const matchesCat = (cat==="ALL") ? true : s.cat===cat;
+        const blob = (s.titulo+" "+s.resumen+" "+s.tipo+" "+s.catLabel).toLowerCase();
+        const matchesQ = q ? blob.includes(q) : true;
+        return matchesCat && matchesQ;
+      });
+
+      $("statVisible").textContent = filtered.length;
+
+      const grid = $("grid");
+      grid.innerHTML = "";
+
+      filtered.forEach((s, idx)=>{
+        const st = catStyle(s.cat);
+        const delay = Math.min(idx, 10) * 35;
+
+        const card = document.createElement("div");
+        card.className = "persp";
+
+        card.innerHTML = `
+          <div class="card3d glass rounded-3xl p-0 overflow-hidden enter3"
+               style="animation-delay:${delay}ms" data-id="${esc(s.id)}">
+            <!-- FRONT -->
+            <div class="face p-5 sm:p-6">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full border ${st.pill} text-xs font-semibold">
+                    <span>${st.icon}</span> ${esc(s.catLabel)}
+                  </span>
+                  <span class="badge inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold">
+                    Severidad: ${esc(s.severidad)}
+                  </span>
+                </div>
+                <span class="badge px-3 py-1 rounded-full text-xs font-semibold">ID ${esc(s.id)}</span>
+              </div>
+
+              <h3 class="mt-4 text-lg font-extrabold tracking-tight">${esc(s.titulo)}</h3>
+              <p class="mt-2 text-sm text-gray-300 leading-relaxed">${esc(s.resumen)}</p>
+
+              <div class="mt-4 flex flex-wrap gap-2">
+                <span class="badge px-3 py-1 rounded-full text-xs">Tipo: ${esc(s.tipo)}</span>
+              </div>
+
+              <div class="mt-5 flex items-center justify-between">
+                <button class="btnFlip px-4 py-2 rounded-2xl glass text-sm font-semibold hover:brightness-110 active:brightness-90">
+                  Voltear ficha ↩
+                </button>
+                <button class="btnDetail px-4 py-2 rounded-2xl glass text-sm font-semibold hover:brightness-110 active:brightness-90">
+                  Ver detalle ↗
+                </button>
+              </div>
+            </div>
+
+            <!-- BACK -->
+            <div class="face back p-5 sm:p-6 bg-white/0">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full border ${st.pill} text-xs font-semibold">
+                    <span>${st.icon}</span> ${esc(s.catLabel)}
+                  </span>
+                  <span class="badge inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold">
+                    ${esc(s.tipo)}
+                  </span>
+                </div>
+                <span class="badge px-3 py-1 rounded-full text-xs font-semibold">Protocolo</span>
+              </div>
+
+              <h4 class="mt-4 text-base font-extrabold tracking-tight">${esc(s.titulo)}</h4>
+              <ol class="mt-3 space-y-2 text-sm text-gray-200 list-decimal list-inside">
+                ${s.protocolo.slice(0,4).map(p=>`<li>${esc(p)}</li>`).join("")}
+              </ol>
+              <div class="mt-3 text-xs text-gray-400">
+                (Abre “Ver detalle” para ver pasos completos y evidencias sugeridas).
+              </div>
+
+              <div class="mt-5 flex items-center justify-between">
+                <button class="btnFlip px-4 py-2 rounded-2xl glass text-sm font-semibold hover:brightness-110 active:brightness-90">
+                  Volver ↩
+                </button>
+                <button class="btnDetail px-4 py-2 rounded-2xl glass text-sm font-semibold hover:brightness-110 active:brightness-90">
+                  Ver detalle ↗
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      bindCardEvents();
+    }
+
+    function bindCardEvents(){
+      document.querySelectorAll(".card3d").forEach(card=>{
+        const id = card.getAttribute("data-id");
+        const btnsFlip = card.querySelectorAll(".btnFlip");
+        const btnsDetail = card.querySelectorAll(".btnDetail");
+
+        btnsFlip.forEach(b=> b.onclick = ()=> { card.classList.toggle("is-flipped"); });
+
+        btnsDetail.forEach(b=> b.onclick = ()=>{
+          const s = SITUACIONES.find(x=>x.id===id);
+          if(s) openModal(s);
+        });
+
+        // Nice: click empty area flips too (optional)
+        card.addEventListener("dblclick", ()=> card.classList.toggle("is-flipped"));
+      });
+    }
+
+    // =========================
+    // 4) MODALS
+    // =========================
+    function showOverlay(overlayEl){
+      overlayEl.classList.remove("modalHidden");
+      overlayEl.classList.add("modalShown");
+      document.body.style.overflow = "hidden";
+    }
+    function hideOverlay(overlayEl){
+      overlayEl.classList.add("modalHidden");
+      overlayEl.classList.remove("modalShown");
+      document.body.style.overflow = "";
+    }
+
+    function openModal(s){
+      lastOpened = s;
+      const st = catStyle(s.cat);
+
+      $("mBadges").innerHTML = `
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full border ${st.pill} text-xs font-semibold">
+          <span>${st.icon}</span> ${esc(s.catLabel)}
+        </span>
+        <span class="badge rounded-full px-3 py-1 text-xs font-semibold">Tipo: ${esc(s.tipo)}</span>
+        <span class="badge rounded-full px-3 py-1 text-xs font-semibold">Severidad: ${esc(s.severidad)}</span>
+        <span class="badge rounded-full px-3 py-1 text-xs font-semibold">ID ${esc(s.id)}</span>
+      `;
+      $("mTitle").textContent = s.titulo;
+      $("mDesc").textContent  = s.resumen;
+
+      $("mEvidence").innerHTML = s.evidencias.map(e=>`<li class="flex gap-2"><span class="text-gray-400">•</span><span>${esc(e)}</span></li>`).join("");
+      $("mProtocol").innerHTML = s.protocolo.map(p=>`<li>${esc(p)}</li>`).join("");
+      $("mDecision").textContent = s.decision;
+
+      showOverlay($("modalOverlay"));
+    }
+
+    // =========================
+    // 5) COPY + VIEWS
+    // =========================
+    function copyProtocol(){
+      if(!lastOpened) return;
+      const s = lastOpened;
+      const text =
+`[${s.id}] ${s.titulo}
+Categoría: ${s.catLabel}
+Tipo: ${s.tipo}
+Severidad: ${s.severidad}
+
+Protocolo sugerido:
+- ${s.protocolo.join("\n- ")}
+
+Evidencias sugeridas:
+- ${s.evidencias.join("\n- ")}
+
+Criterio:
+${s.decision}
+`;
+      navigator.clipboard?.writeText(text).then(()=>{
+        flashToast("✅ Protocolo copiado al portapapeles");
+      }).catch(()=>{
+        flashToast("⚠️ No se pudo copiar (permiso del navegador).");
+      });
+    }
+
+    function markViewed(){
+      views += 1;
+      $("statViews").textContent = views;
+      flashToast("👁️ Marcada como vista (sesión)");
+    }
+
+    // =========================
+    // 6) TOAST
+    // =========================
+    let toastTimer = null;
+    function flashToast(msg){
+      clearTimeout(toastTimer);
+      let t = document.getElementById("toast");
+      if(!t){
+        t = document.createElement("div");
+        t.id = "toast";
+        t.className = "fixed z-[60] bottom-6 left-1/2 -translate-x-1/2 glass px-4 py-3 rounded-2xl text-sm font-semibold shadow-2xl";
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.style.opacity = "1";
+      t.style.transform = "translate(-50%, 0)";
+      toastTimer = setTimeout(()=>{
+        t.style.opacity = "0";
+        t.style.transform = "translate(-50%, 10px)";
+      }, 1800);
+    }
+
+    // =========================
+    // 7) EVENTS
+    // =========================
+    $("q").addEventListener("input", render);
+    $("cat").addEventListener("change", render);
+
+    $("btnReset").addEventListener("click", ()=>{
+      $("q").value = "";
+      $("cat").value = "ALL";
+      render();
+      flashToast("🔄 Filtros reiniciados");
+    });
+
+    $("btnHelp").addEventListener("click", ()=> showOverlay($("helpOverlay")));
+    $("btnHelpClose").addEventListener("click", ()=> hideOverlay($("helpOverlay")));
+    $("helpBackdrop").addEventListener("click", ()=> hideOverlay($("helpOverlay")));
+
+    $("btnClose").addEventListener("click", ()=> hideOverlay($("modalOverlay")));
+    $("modalBackdrop").addEventListener("click", ()=> hideOverlay($("modalOverlay")));
+
+    $("btnCopy").addEventListener("click", copyProtocol);
+    $("btnMarkViewed").addEventListener("click", markViewed);
+
+    window.addEventListener("keydown", (e)=>{
+      if(e.key === "Escape"){
+        hideOverlay($("modalOverlay"));
+        hideOverlay($("helpOverlay"));
+      }
+    });
+
+    // =========================
+    // 8) INIT
+    // =========================
+    $("statViews").textContent = views;
+    render();
+  </script>
+</body>
+</html>
